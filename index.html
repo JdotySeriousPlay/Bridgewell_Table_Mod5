@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridgewell Table · Template</title>
+<style>
+:root{
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  /* Per-module accent — overridden at runtime from TABLE.theme.accent (see boot()) */
+  --accent:#4F81BD;
+  --accent-hover:#3a6da8;
+  --accent-focus:#7ab0e0;
+  --accent-soft:rgba(79,129,189,.07);
+  --accent-soft2:rgba(79,129,189,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0d1424}
+body{font-family:var(--font-sans);display:flex;align-items:flex-start;justify-content:center;min-height:100vh}
+#app{width:100%;max-width:920px;min-height:580px;font-family:var(--font-sans);background:#1a2744;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;border-radius:4px}
+.screen{display:none;width:100%;min-height:580px}
+.screen.active{display:flex}
+
+/* AVERY SCREENS */
+.avery-screen{flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1.5rem;text-align:center;background:#1a2744;min-height:580px}
+.avery-photo{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);margin:0 auto 1rem;display:block}
+.avery-photo-ph{width:90px;height:90px;border-radius:50%;background:#2d3f6e;border:3px solid var(--accent);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;color:#a0b4cc;font-size:.7rem;text-align:center}
+.avery-label{color:#a0b4cc;font-size:.75rem;letter-spacing:.06em;margin-bottom:.2rem}
+.avery-title{color:#fff;font-size:1.15rem;font-weight:600;margin-bottom:.2rem}
+.avery-sub{color:#7a90b0;font-size:.8rem;margin-bottom:1.2rem}
+.avery-quote{color:#d0dcea;font-size:.9rem;line-height:1.8;max-width:500px;margin:0 auto .9rem;font-style:italic}
+.avery-body{color:#b0c4d8;font-size:.83rem;line-height:1.75;max-width:500px;margin:0 auto 1.5rem}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:.65rem 1.8rem;font-size:.9rem;cursor:pointer;font-weight:500;transition:background .15s}
+.btn-primary:hover,.btn-primary:focus{background:var(--accent-hover);outline:2px solid var(--accent-focus);outline-offset:2px}
+
+/* AUDIO BAR */
+.audio-wrap{display:flex;align-items:center;gap:.6rem;max-width:360px;margin:0 auto 1.1rem}
+.audio-play{width:32px;height:32px;border-radius:50%;background:var(--accent);border:2px solid transparent;cursor:pointer;color:#fff;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.audio-play:hover,.audio-play:focus{background:var(--accent-hover);outline:2px solid var(--accent-focus);outline-offset:2px}
+.audio-track{flex:1;height:4px;background:rgba(255,255,255,.15);border-radius:2px;cursor:pointer;position:relative}
+.audio-fill{height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width .25s linear}
+.audio-time{color:#7a90b0;font-size:.7rem;min-width:34px;text-align:right}
+.audio-error{color:#e07a7a;font-size:.72rem;margin-top:.3rem;display:none}
+.transcript-btn{background:none;border:1px solid #3a5070;color:#7a90b0;border-radius:6px;padding:.3rem .7rem;font-size:.72rem;cursor:pointer;margin-top:.4rem}
+.transcript-btn:hover,.transcript-btn:focus{border-color:var(--accent);color:#a0c0e0;outline:2px solid var(--accent);outline-offset:2px}
+.transcript-box{background:#0d1a30;border:1px solid #2d3f6e;border-radius:6px;padding:.75rem 1rem;font-size:.78rem;color:#b0c4d8;line-height:1.65;max-width:500px;margin:.5rem auto 0;text-align:left;display:none}
+
+/* HUB */
+.hub-screen{flex-direction:column;align-items:center;justify-content:center;padding:1.8rem 1rem;background:#1a2744;min-height:580px;position:relative}
+.hub-title{color:#fff;font-size:1rem;font-weight:600;margin-bottom:.25rem}
+.hub-sub{color:#7a90b0;font-size:.78rem;margin-bottom:.9rem;text-align:center}
+.prog-wrap{width:100%;max-width:500px;height:5px;background:#2d3f6e;border-radius:3px;margin-bottom:.35rem}
+.prog-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .4s}
+.prog-label{color:#7a90b0;font-size:.72rem;margin-bottom:1.4rem}
+.char-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;width:100%;max-width:640px}
+@media(max-width:600px){.char-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:380px){.char-grid{grid-template-columns:repeat(2,1fr)}}
+.char-card{border-radius:10px;padding:.85rem .5rem;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s;border:2px solid transparent;position:relative}
+.char-card:hover:not(.done),.char-card:focus:not(.done){transform:translateY(-3px);box-shadow:0 4px 12px rgba(0,0,0,.4);outline:none}
+.char-card:focus:not(.done){outline:2px solid #fff;outline-offset:2px}
+.char-card.done{opacity:.5;cursor:default}
+.char-avatar{width:48px;height:48px;border-radius:50%;margin:0 auto .45rem;object-fit:cover;border:2px solid rgba(255,255,255,.25);display:block}
+.char-avatar-ph{width:48px;height:48px;border-radius:50%;margin:0 auto .45rem;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;font-size:.85rem;border:2px solid rgba(255,255,255,.2)}
+.char-name{font-size:.74rem;font-weight:600;color:#fff}
+.char-role{font-size:.63rem;color:rgba(255,255,255,.5);margin-top:.1rem;line-height:1.3}
+.done-badge{position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;font-size:.6rem;display:flex;align-items:center;justify-content:center}
+.reset-btn{margin-top:1.5rem;background:none;border:1px solid #3a5070;color:#7a90b0;border-radius:6px;padding:.4rem 1rem;font-size:.75rem;cursor:pointer}
+.reset-btn:hover,.reset-btn:focus{border-color:var(--accent);color:#a0c0e0;outline:2px solid var(--accent);outline-offset:2px}
+.debrief-btn{position:absolute;right:1.1rem;bottom:1.1rem;background:#2d3f6e;color:#fff;border:1px solid #43578a;border-radius:8px;padding:.5rem 1rem;font-size:.78rem;font-weight:500;cursor:pointer}
+.debrief-btn:hover{background:#37487a}
+
+/* SPLIT SCREENS */
+.split-screen{flex-direction:row;min-height:580px}
+@media(max-width:700px){.split-screen{flex-direction:column}}
+.s-left{flex:0 0 48%;position:relative;overflow:hidden;background:#0d1520;min-height:280px}
+@media(max-width:700px){.s-left{flex:0 0 220px}}
+.s-left-img{width:100%;height:100%;object-fit:cover;display:block}
+.s-left-color{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem}
+.char-portrait{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.3);margin-bottom:1rem;display:block}
+.char-portrait-ph{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:1.4rem;border:3px solid rgba(255,255,255,.3);margin-bottom:1rem}
+.char-name-large{color:#fff;font-size:1.1rem;font-weight:600;margin-bottom:.2rem}
+.char-role-large{color:rgba(255,255,255,.6);font-size:.78rem}
+
+.bubble{position:absolute;top:.9rem;left:.9rem;right:.9rem;background:rgba(15,25,50,.88);border-left:3px solid var(--accent);color:#d0dcea;border-radius:8px;padding:.6rem .8rem;font-size:.76rem;line-height:1.5;font-style:italic;max-width:240px}
+.family-flag{position:absolute;bottom:.8rem;left:.8rem;background:rgba(150,70,10,.9);border-radius:7px;padding:.5rem .7rem;font-size:.71rem;color:#fff;line-height:1.4;max-width:240px}
+.family-flag strong{display:block;font-size:.65rem;letter-spacing:.04em;margin-bottom:.12rem;opacity:.85}
+
+.s-right{flex:1;background:#edf0f4;padding:1.2rem 1.1rem;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
+.scene-ctx{font-size:.79rem;color:#444;line-height:1.6;margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid #ced3dc}
+.q-label{font-size:.68rem;font-weight:600;color:#888;letter-spacing:.05em;margin-bottom:.3rem;text-transform:uppercase}
+.q-text{font-size:.86rem;font-weight:600;color:#1a2744;line-height:1.5;margin-bottom:.85rem}
+.choices{display:flex;flex-direction:column;gap:.55rem}
+.choice-btn{display:flex;align-items:flex-start;gap:.6rem;background:none;border:2px solid transparent;border-radius:6px;cursor:pointer;text-align:left;padding:.35rem .4rem;transition:border-color .15s}
+.choice-btn:hover,.choice-btn:focus-visible{border-color:var(--accent);outline:none;background:var(--accent-soft)}
+.choice-btn.selected{border-color:var(--accent);background:var(--accent-soft2)}
+.cbullet{width:24px;height:24px;min-width:24px;border-radius:50%;background:#9ab0cc;transition:background .15s;margin-top:1px;flex-shrink:0}
+.choice-btn:hover .cbullet,.choice-btn:focus-visible .cbullet{background:var(--accent)}
+.choice-btn.selected .cbullet{background:var(--accent);box-shadow:inset 0 0 0 3px #fff}
+.ctext{font-size:.8rem;color:#222;line-height:1.5}
+
+/* CHAR INTRO SCREEN */
+.char-intro-screen{flex-direction:row;min-height:580px}
+@media(max-width:700px){.char-intro-screen{flex-direction:column}}
+.ci-audio-bar{position:absolute;bottom:0;left:0;right:0;background:rgba(15,25,50,.92);border-top:2px solid;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem}
+.ci-play{width:26px;height:26px;border-radius:50%;border:none;cursor:pointer;color:#fff;font-size:.72rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ci-play:hover,.ci-play:focus{opacity:.85;outline:2px solid #fff;outline-offset:2px}
+.ci-track{flex:1;height:3px;background:rgba(255,255,255,.2);border-radius:2px;cursor:pointer}
+.ci-fill{height:100%;border-radius:2px;width:0%}
+.ci-time{color:rgba(255,255,255,.45);font-size:.66rem;min-width:28px}
+
+/* FEEDBACK */
+.fb-screen{flex-direction:row;min-height:580px}
+@media(max-width:700px){.fb-screen{flex-direction:column}}
+.fb-left{flex:0 0 48%;position:relative;overflow:hidden;background:#0d1520;min-height:240px}
+@media(max-width:700px){.fb-left{flex:0 0 200px}}
+.fb-left-img{width:100%;height:100%;object-fit:cover;display:block}
+.fb-left-color{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.consequence-banner{position:absolute;bottom:0;left:0;right:0;background:rgba(120,20,20,.92);padding:.7rem .9rem;font-size:.74rem;color:#fff;line-height:1.5}
+.consequence-banner strong{display:block;font-size:.64rem;letter-spacing:.04em;margin-bottom:.12rem}
+.avery-interrupt{position:absolute;bottom:0;left:0;right:0;background:rgba(15,25,50,.94);border-top:2px solid var(--accent);padding:.7rem .9rem;font-size:.74rem;color:#d0dcea;line-height:1.5;font-style:italic}
+.avery-interrupt strong{display:block;font-size:.64rem;color:var(--accent);letter-spacing:.04em;margin-bottom:.12rem;font-style:normal}
+.fb-right{flex:1;background:#edf0f4;padding:1.2rem 1.1rem;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
+.fb-chosen{font-size:.8rem;color:#333;font-weight:500;margin-bottom:.6rem;line-height:1.5;padding:.5rem .7rem;background:#dde2eb;border-radius:6px;border-left:3px solid #9ab0cc}
+.fb-chosen.correct{background:#e7f2da;border-left:4px solid #2f7d1f;color:#234016}
+.fb-chosen.wrong{background:#f7dede;border-left:4px solid #c0392b;color:#5a1f18}
+.fb-chosen.wrong::before{content:'\2717  INCORRECT';display:block;font-size:.6rem;font-weight:700;letter-spacing:.06em;color:#c0392b;margin-bottom:.25rem}
+.fb-chosen.correct::before{content:'\2713  CORRECT';display:block;font-size:.6rem;font-weight:700;letter-spacing:.06em;color:#2f7d1f;margin-bottom:.25rem}
+.fb-lbl{font-size:.68rem;font-weight:600;color:#888;letter-spacing:.05em;margin-bottom:.22rem;text-transform:uppercase}
+.fb-text{font-size:.8rem;color:#333;line-height:1.6;margin-bottom:.7rem}
+.fb-takeaway{font-size:.8rem;font-weight:600;font-style:italic;color:#1D3D0F;line-height:1.6;margin-bottom:.9rem;padding:.5rem .7rem;border-left:3px solid #1D3D0F;background:#eaf3de;border-radius:0 6px 6px 0}
+.fb-actions{display:flex;flex-direction:column;gap:.45rem}
+.fb-btn{display:flex;align-items:center;gap:.6rem;background:none;border:2px solid transparent;border-radius:6px;cursor:pointer;padding:.25rem .35rem;transition:border-color .15s}
+.fb-btn:hover,.fb-btn:focus-visible{border-color:var(--accent);outline:none;background:var(--accent-soft)}
+.fbullet{width:24px;height:24px;min-width:24px;border-radius:50%;background:#9ab0cc;transition:background .15s;flex-shrink:0}
+.fb-btn:hover .fbullet,.fb-btn:focus-visible .fbullet{background:var(--accent)}
+.fb-btn-text{font-size:.8rem;color:#222}
+
+/* LIVE REGION */
+#live-region{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* EXIT */
+.exit-screen{flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1.5rem;text-align:center;background:#1a2744;min-height:580px}
+.exit-ring{width:68px;height:68px;border-radius:50%;border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;color:var(--accent);font-size:1.5rem}
+</style>
+</head>
+<body>
+
+<div id="app" role="main">
+<div aria-live="polite" aria-atomic="true" id="live-region"></div>
+
+<!-- INTRO (text filled by boot() from TABLE) -->
+<div class="screen avery-screen active" id="screen-intro" role="region" aria-label="Course introduction">
+  <img class="avery-photo" id="intro-avery-photo" src="assets/avery.png" alt="Dr. Patricia Avery" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+  <div class="avery-photo-ph" style="display:none">DA</div>
+  <div class="avery-label" id="intro-avery-label"></div>
+  <div class="avery-title" id="intro-title"></div>
+  <div class="avery-sub" id="intro-sub"></div>
+  <div class="audio-wrap" id="aw-intro">
+    <button class="audio-play" id="btn-avery_intro" onclick="toggleAudio('avery_intro')" aria-label="Play Dr. Avery introduction">▶</button>
+    <div class="audio-track" role="progressbar" aria-label="Audio progress" onclick="seekAudio(event,'avery_intro')"><div class="audio-fill" id="fill-avery_intro"></div></div>
+    <span class="audio-time" id="time-avery_intro" aria-live="off">0:00</span>
+  </div>
+  <div class="audio-error" id="err-avery_intro">Audio unavailable — read transcript below</div>
+  <button class="transcript-btn" onclick="toggleTranscript('tr-intro')" aria-expanded="false" aria-controls="tr-intro">Show transcript</button>
+  <div class="transcript-box" id="tr-intro" role="note"></div>
+  <div class="avery-quote" id="intro-quote" style="margin-top:.9rem"></div>
+  <div class="avery-body" id="intro-body"></div>
+  <button class="btn-primary" id="intro-enter" onclick="showHub()" style="margin-top:.5rem">Enter the room →</button>
+</div>
+
+<!-- HUB (title/sub + cards filled by boot()) -->
+<div class="screen hub-screen" id="screen-hub" role="region" aria-label="Character selection">
+  <div class="hub-title" id="hub-title"></div>
+  <div class="hub-sub" id="hub-sub"></div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog"></div></div>
+  <div class="prog-label" id="prog-label" aria-live="polite">0 of 5 perspectives completed</div>
+  <div class="char-grid" id="char-grid" role="list"></div>
+  <button class="reset-btn" onclick="confirmReset()" aria-label="Reset simulation and start over">↺ Start over</button>
+  <button class="debrief-btn" onclick="show('screen-exit')" aria-label="Skip to Dr. Avery's debrief and finish">Dr. Avery's debrief →</button>
+</div>
+
+<!-- CHAR INTRO -->
+<div class="screen char-intro-screen" id="screen-char-intro" role="region" aria-label="Character introduction">
+  <div class="s-left" id="ci-left">
+    <div class="s-left-color" id="ci-color-panel">
+      <img class="char-portrait" id="ci-portrait" alt="" onerror="this.style.display='none';document.getElementById('ci-portrait-ph').style.display='flex'">
+      <div class="char-portrait-ph" id="ci-portrait-ph" style="display:none"></div>
+      <div class="char-name-large" id="ci-name-large"></div>
+      <div class="char-role-large" id="ci-role-large"></div>
+    </div>
+    <div class="ci-audio-bar" id="ci-bar">
+      <button class="ci-play" id="ci-play-btn" onclick="toggleAudio('char_intro')" aria-label="Play character introduction audio">▶</button>
+      <div class="ci-track" onclick="seekAudio(event,'char_intro')" aria-label="Audio seek bar"><div class="ci-fill" id="fill-char_intro"></div></div>
+      <span class="ci-time" id="time-char_intro">0:00</span>
+    </div>
+  </div>
+  <div class="s-right">
+    <div>
+      <div class="q-label" id="ci-role-label"></div>
+      <div class="q-text" id="ci-intro-text" style="font-size:.95rem;line-height:1.75;color:#1a2744;font-weight:400"></div>
+      <div class="audio-error" id="err-char_intro" style="color:#c05050;font-size:.74rem;margin-top:.5rem">Audio unavailable</div>
+      <button class="transcript-btn" id="ci-transcript-btn" onclick="toggleTranscript('tr-char')" aria-expanded="false" aria-controls="tr-char" style="margin-top:.6rem">Show transcript</button>
+      <div class="transcript-box" id="tr-char" role="note" style="margin-top:.5rem"></div>
+    </div>
+    <div style="margin-top:1.2rem">
+      <button class="btn-primary" style="background:#1a2744;font-size:.83rem" onclick="goToQ1()">Begin scenario →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Q1 -->
+<div class="screen split-screen" id="screen-q1" role="region" aria-label="Question 1">
+  <div class="s-left">
+    <img class="s-left-img" id="q1-scene-img" alt="" onerror="this.style.display='none';document.getElementById('q1-color-panel').style.display='flex'">
+    <video class="s-left-img" id="q1-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="s-left-color" id="q1-color-panel" style="display:none">
+      <img class="char-portrait" id="q1-portrait" alt="">
+      <div class="char-name-large" id="q1-char-name"></div>
+    </div>
+    <div class="bubble" id="q1-bubble"></div>
+    <div class="family-flag" id="q1-family" style="display:none"><strong class="family-tag"></strong><span id="q1-family-text"></span></div>
+  </div>
+  <div class="s-right">
+    <div>
+      <div class="scene-ctx" id="q1-ctx"></div>
+      <div class="q-label">Question 1 of 2</div>
+      <div class="q-text" id="q1-text"></div>
+      <div class="choices" id="q1-choices" role="group" aria-label="Answer choices"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FB1 -->
+<div class="screen fb-screen" id="screen-fb1" role="region" aria-label="Feedback">
+  <div class="fb-left">
+    <img class="fb-left-img" id="fb1-scene-img" alt="" onerror="this.style.display='none';document.getElementById('fb1-color').style.display='flex'">
+    <video class="fb-left-img" id="fb1-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="fb-left-color" id="fb1-color" style="display:none;background:#1a2744">
+      <img class="char-portrait" id="fb1-portrait" alt="">
+    </div>
+    <div class="consequence-banner" id="fb1-consequence" style="display:none" role="alert"><strong class="consequence-tag"></strong><span id="fb1-consequence-text"></span></div>
+    <div class="avery-interrupt" id="fb1-avery" style="display:none" role="note"><strong>DR. AVERY</strong><span id="fb1-avery-text"></span></div>
+  </div>
+  <div class="fb-right">
+    <div>
+      <div class="fb-chosen" id="fb1-chosen"></div>
+      <div class="fb-lbl">Feedback</div>
+      <div class="fb-text" id="fb1-text"></div>
+      <div class="fb-takeaway" id="fb1-takeaway" style="display:none" role="note"></div>
+    </div>
+    <div class="fb-actions" id="fb1-actions" role="group" aria-label="Next steps"></div>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="screen split-screen" id="screen-q2" role="region" aria-label="Question 2">
+  <div class="s-left">
+    <img class="s-left-img" id="q2-scene-img" alt="" onerror="this.style.display='none';document.getElementById('q2-color-panel').style.display='flex'">
+    <video class="s-left-img" id="q2-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="s-left-color" id="q2-color-panel" style="display:none">
+      <img class="char-portrait" id="q2-portrait" alt="">
+      <div class="char-name-large" id="q2-char-name"></div>
+    </div>
+    <div class="bubble" id="q2-bubble"></div>
+    <div class="family-flag" id="q2-family" style="display:none"><strong class="family-tag"></strong><span id="q2-family-text"></span></div>
+  </div>
+  <div class="s-right">
+    <div>
+      <div class="scene-ctx" id="q2-ctx"></div>
+      <div class="q-label">Question 2 of 2</div>
+      <div class="q-text" id="q2-text"></div>
+      <div class="choices" id="q2-choices" role="group" aria-label="Answer choices"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FB2 -->
+<div class="screen fb-screen" id="screen-fb2" role="region" aria-label="Feedback">
+  <div class="fb-left">
+    <img class="fb-left-img" id="fb2-scene-img" alt="" onerror="this.style.display='none';document.getElementById('fb2-color').style.display='flex'">
+    <video class="fb-left-img" id="fb2-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="fb-left-color" id="fb2-color" style="display:none;background:#1a2744">
+      <img class="char-portrait" id="fb2-portrait" alt="">
+    </div>
+    <div class="consequence-banner" id="fb2-consequence" style="display:none" role="alert"><strong class="consequence-tag"></strong><span id="fb2-consequence-text"></span></div>
+    <div class="avery-interrupt" id="fb2-avery" style="display:none" role="note"><strong>DR. AVERY</strong><span id="fb2-avery-text"></span></div>
+  </div>
+  <div class="fb-right">
+    <div>
+      <div class="fb-chosen" id="fb2-chosen"></div>
+      <div class="fb-lbl">Feedback</div>
+      <div class="fb-text" id="fb2-text"></div>
+      <div class="fb-takeaway" id="fb2-takeaway" style="display:none" role="note"></div>
+    </div>
+    <div class="fb-actions" id="fb2-actions" role="group" aria-label="Next steps"></div>
+  </div>
+</div>
+
+<!-- EXIT / DEBRIEF (filled by boot()) -->
+<div class="screen exit-screen" id="screen-exit" role="region" aria-label="Simulation complete">
+  <div class="exit-ring" aria-hidden="true">✓</div>
+  <div class="avery-label" id="exit-avery-label" style="color:#7a90b0;margin-bottom:.3rem">DR. PATRICIA AVERY</div>
+  <div class="avery-title" id="exit-title" style="color:#fff;margin-bottom:.3rem"></div>
+  <div class="avery-sub" id="exit-sub" style="margin-bottom:.9rem"></div>
+  <div class="audio-wrap">
+    <button class="audio-play" id="btn-avery_exit" onclick="toggleAudio('avery_exit')" aria-label="Play Dr. Avery closing remarks">▶</button>
+    <div class="audio-track" onclick="seekAudio(event,'avery_exit')" aria-label="Audio progress"><div class="audio-fill" id="fill-avery_exit"></div></div>
+    <span class="audio-time" id="time-avery_exit">0:00</span>
+  </div>
+  <div class="audio-error" id="err-avery_exit">Audio unavailable — read transcript below</div>
+  <button class="transcript-btn" onclick="toggleTranscript('tr-exit')" aria-expanded="false" aria-controls="tr-exit">Show transcript</button>
+  <div class="transcript-box" id="tr-exit" role="note"></div>
+  <div class="avery-review" style="max-width:580px;margin:1.4rem auto 0;text-align:left">
+    <div id="exit-lessons-intro" style="color:#7a90b0;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.7rem;text-align:center"></div>
+    <div id="exit-lessons" style="display:flex;flex-direction:column;gap:.6rem"></div>
+  </div>
+  <div class="avery-body" id="exit-body" style="margin-top:1.3rem"></div>
+  <div style="max-width:520px;margin:1.5rem auto 0;display:flex;align-items:center;gap:.6rem;justify-content:center;padding:.7rem 1rem;background:rgba(79,168,92,.12);border:1px solid rgba(79,168,92,.4);border-radius:10px">
+    <span aria-hidden="true" style="color:#6fc47a;font-size:1rem;flex-shrink:0">✓</span>
+    <span style="color:#cdeacf;font-size:.82rem;line-height:1.5"><strong style="color:#fff" id="exit-completion"></strong> Continue in your lesson when you're ready.</span>
+  </div>
+  <div style="display:flex;gap:.8rem;margin-top:1.2rem;flex-wrap:wrap;justify-content:center">
+    <button class="btn-primary" onclick="confirmReset()">↺ Start over</button>
+    <button class="btn-primary" style="background:#2d3f6e" onclick="showHub()">Review hub</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ============================================================================
+   ███  EDIT EVERYTHING IN THIS "TABLE" OBJECT TO MAKE A NEW BRIDGEWELL TABLE ███
+   ----------------------------------------------------------------------------
+   The engine below reads ONLY from TABLE. To build another module:
+     1. Copy this whole file.
+     2. Edit the fields in TABLE (title, accent, intro, the 5 team members, debrief).
+     3. Drop the matching images/audio into  assets/  (see TEMPLATE_GUIDE.md).
+     4. Deploy to its own GitHub repo + Pages, embed the URL in Rise.
+   The Bridgewell team (names, colors, portraits) and the Rivera-Washington
+   family are CANON — keep them consistent across every table.
+   ========================================================================== */
+const TABLE = {
+  "meta": {
+    "title": "What Runs in the Family?",
+    "moduleLabel": "Module 5 · ALH 4105 · Assess: Genetics & Human Development",
+    "hubTitle": "The Bridgewell Table",
+    "hubSub": "Sit with each clinician — read what the family history reveals, then let the genetic modifier change the framework you built",
+    "completion": "You've completed Module 5 — Genetics & Human Development.",
+    "familyTag": "RIVERA-WASHINGTON FAMILY"
+  },
+  "theme": {
+    "accent": "#6A4C93"
+  },
+  "avery": {
+    "label": "DR. PATRICIA AVERY · BRIDGEWELL COMMUNITY HEALTH",
+    "portrait": "assets/avery.png",
+    "intro": {
+      "quote": "\"Five charts. Five providers. One bloodline nobody had connected. The moment we read the family history across three generations, the pattern that had been invisible became the most important thing in the room.\"",
+      "bodyHtml": "In Module 3 you named who is most at risk and why. In Module 4 you built the screening framework — the right tool, the right interval, the pathway that turns a positive into care. This module you add the layer that makes both of them sharper: the <strong>genetic modifier layer</strong>.<br><br>Family health history is not background. It is a <strong>structured, active risk tool</strong> — a three-generation record of who in the bloodline had what, and when it started. And it does something behavioral and SDOH data alone cannot: it reveals a <em>pattern</em>. Carmen's diabetes, DeShawn's \"heart thing,\" Imani's elevated pressure, Marco's early metabolic signals — read separately, five isolated cases. Read together, one inherited thread.<br><br>But genes never act alone. The same predisposition looks completely different at <strong>16, 24, 45, 48, and 72</strong> — that's <em>developmental timing</em>. And it produces different outcomes in different places — that's <em>gene-environment interaction</em>. Inherited risk, the life stage it surfaces in, and the environment that activates it always work together.<br><br>Here is the rule for this module: family history is not a note you write down — it is a reason to <strong>change a decision</strong>. An earlier screening start date. A different interval. A genetic-counseling referral added to the pathway.<br><br>My team each takes one member of the Rivera-Washington family again. Sit with each clinician, read what the bloodline reveals — and let it move the framework you already built.",
+      "transcript": "In Module 3 you named who is most at risk and why. In Module 4 you built the screening framework — the right tool, the right interval, the pathway that turns a positive into care. This module you add the layer that makes both of them sharper: the genetic modifier layer. Family health history is not background. It is a structured, active risk tool — a three-generation record of who in the bloodline had what, and when it started. And it does something behavioral and SDOH data alone cannot: it reveals a pattern. Carmen's diabetes, DeShawn's heart thing, Imani's elevated pressure, Marco's early metabolic signals — read separately, five isolated cases. Read together, one inherited thread. But genes never act alone. The same predisposition looks completely different at 16, 24, 45, 48, and 72 — that's developmental timing. And it produces different outcomes in different places — that's gene-environment interaction. Inherited risk, the life stage it surfaces in, and the environment that activates it always work together. Here is the rule for this module: family history is not a note you write down — it is a reason to change a decision. An earlier screening start date. A different interval. A genetic-counseling referral added to the pathway. My team each takes one member of the Rivera-Washington family again. Sit with each clinician, read what the bloodline reveals — and let it move the framework you already built.",
+      "audio": "assets/audio/avery_intro_m5.mp3"
+    },
+    "debrief": {
+      "title": "Dr. Avery's Debrief",
+      "sub": "Module 5 · What Runs in the Family?",
+      "transcript": "Five relatives, one inherited pattern, and a family history that moved decisions we'd already made. Notice what made each change defensible: a documented hereditary pattern, a genetic risk read through its developmental stage, an environment that activated it, and a decision that actually changed — an earlier start date, a tighter interval, a counseling referral added to the pathway. That's the genetic modifier layer done right: family history used as a reason to act, not a note in the margin. Now build it for your own population. Add the Genetic Modifier Layer Draft to your Module 3 and 4 work: a hereditary risk pattern, a genetic-and-developmental modifier that changes at least one specific screening decision, a gene-environment interaction tied to your SDOH profile, and a clear call on whether genetic counseling belongs in your pathway. Don't start over — this is the next layer on what you already built. In Module 6 you'll translate all three layers — risk, screening, and genetics — into a visual screening algorithm a real health team could use. That's the layer that completes your Assess section.",
+      "lessonsIntro": "Five charts, one bloodline — and a family history that changed every decision we'd already made",
+      "bodyHtml": "Five relatives, one inherited pattern, and a family history that moved decisions we'd already made. Notice what made each change defensible: a documented <strong>hereditary pattern</strong>, a genetic risk read through its <strong>developmental stage</strong>, an <strong>environment</strong> that activated it, and a <strong>decision that actually changed</strong> — an earlier start date, a tighter interval, a counseling referral added to the pathway. That's the genetic modifier layer done right: family history used as a reason to act, not a note in the margin.<br><br>Now build it for your own population. Add the <strong>Genetic Modifier Layer Draft</strong> to your Module 3 and 4 work: a hereditary risk pattern, a genetic-and-developmental modifier that changes at least one specific screening decision, a gene-environment interaction tied to your SDOH profile, and a clear call on whether genetic counseling belongs in your pathway. Don't start over — this is the next layer on what you already built.<br><br>In Module 6 you'll translate all three layers — risk, screening, and genetics — into a visual screening algorithm a real health team could use. That's the layer that completes your Assess section.",
+      "audio": "assets/audio/avery_exit_m5.mp3"
+    }
+  },
+  "team": [
+    {
+      "key": "marcus",
+      "name": "Marcus",
+      "initials": "MC",
+      "creds": "CMA",
+      "color": "#4F81BD",
+      "bgDark": "#1e2e4a",
+      "phColor": "#fff",
+      "role": "Carmen · Hereditary pattern",
+      "ariaName": "Marcus, CMA",
+      "portrait": "assets/marcus.png",
+      "audio": "assets/audio/marcus_m5.mp3",
+      "lesson": "The anchor — Carmen is the origin point; her documented decades of hereditary risk move screening earlier for every younger relative.",
+      "intro": {
+        "role": "Certified Medical Assistant",
+        "text": "We've screened Carmen. Now I'm reading her chart differently — not as one sick 72-year-old, but as the oldest known case in this family. Her diabetes and hypertension aren't isolated. They're the origin point of a pattern that runs through DeShawn, Lucia, Imani, and Marco. The family history that starts with Carmen is the most useful risk tool we've got — if someone finally writes it down.",
+        "transcript": "We've screened Carmen. Now I'm reading her chart differently — not as one sick 72-year-old, but as the oldest known case in this family. Her diabetes and hypertension aren't isolated. They're the origin point of a pattern that runs through DeShawn, Lucia, Imani, and Marco. The family history that starts with Carmen is the most useful risk tool we've got — if someone finally writes it down."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/carmen.jpeg",
+          "pos": "50% 22%"
+        },
+        "q2": {
+          "img": "assets/scenes/marcus_q2_m5.jpeg",
+          "pos": "50% 35%"
+        }
+      },
+      "q1": {
+        "bubble": "\"She's not one sick patient — she's the anchor of the pattern.\"",
+        "family": true,
+        "familyText": "Carmen Rivera, 72 · hypertension + type 2 diabetes, poorly managed for decades · husband deceased, limited knowledge of extended family history.",
+        "ctx": "Genetic profile — Oldest known case in the family, the anchor of the genetic pattern. A structured three-generation history captures onset age, affected relatives, and the conditions that repeat across the line.",
+        "q": "What does Carmen's family history reveal that her chart alone does not?",
+        "choices": [
+          {
+            "text": "She is the anchor of the family's hereditary pattern — the oldest documented case of the type 2 diabetes and cardiovascular risk that repeats down the line. Recording a structured three-generation history starting with her turns five isolated charts into one inherited pattern.",
+            "correct": true,
+            "feedback": "Right. Carmen's conditions aren't just her own — they're the origin point. Documented as a three-generation history, her case is what makes the inherited risk in DeShawn, Lucia, Imani, and Marco visible and actionable.",
+            "takeaway": "Family history is a structured risk tool, not a footnote. The oldest case anchors the pattern that sharpens everyone else's risk."
+          },
+          {
+            "text": "At 72 with decades of disease, her history is end-stage — there's nothing left to learn from it for prevention.",
+            "correct": false,
+            "feedback": "The opposite is true. Her decades-long course is precisely the data the younger generations need — it shows what the untreated pattern produces and where to intervene earlier."
+          },
+          {
+            "text": "She doesn't know her extended family's history, so a family-history tool can't be applied to her at all.",
+            "correct": false,
+            "feedback": "Incomplete is not useless. What Carmen does carry — her own early-onset, poorly-controlled disease as a first-degree relative — is itself the anchor. A structured history records what's known and flags what to ask the next generation."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"The oldest case is most useful as a lever on the youngest.\"",
+        "family": true,
+        "familyText": "Carmen's case is now documented. The team asks what her three-generation history means for the relatives who are still early enough to change course.",
+        "ctx": "Carmen's history is recorded. The genetic modifier's value is forward-looking — what it does for the younger generations.",
+        "q": "How should Carmen's documented history change the framework for the rest of the family?",
+        "choices": [
+          {
+            "text": "Her case becomes the reference point that moves screening earlier and shapes the genetic-counseling approach for every younger relative — the pattern she anchors is evidence to start DeShawn, Lucia, Marco, and Imani sooner than average-risk guidelines suggest.",
+            "correct": true,
+            "feedback": "Yes. The value of documenting the anchor is forward-looking: it converts \"Carmen is sick\" into \"this family carries an inherited pattern,\" which is the justification for earlier, more targeted screening across the generations.",
+            "takeaway": "The oldest case is most useful as a lever on the youngest. Document the anchor, then let it move the start dates downstream."
+          },
+          {
+            "text": "It changes nothing for the others — each relative should be assessed only on their own labs and behaviors.",
+            "correct": false,
+            "consequence": "Assessed in isolation, the younger relatives stay on average-risk timelines — and the inherited pattern that should have pulled their screening earlier goes unused again.",
+            "feedback": "That discards the whole point of family history. Assessing each relative in isolation is exactly the siloed approach that left this pattern invisible for years."
+          },
+          {
+            "text": "Focus only on managing Carmen's own conditions — at her age, that's the only place the history is useful.",
+            "correct": false,
+            "feedback": "Managing Carmen matters, but limiting her history to her own care wastes its highest-yield use: protecting the younger relatives who still have time to change the trajectory."
+          }
+        ]
+      }
+    },
+    {
+      "key": "jordan",
+      "name": "Jordan",
+      "initials": "JK",
+      "creds": "Nutritionist",
+      "color": "#4FA85C",
+      "bgDark": "#18291a",
+      "phColor": "#fff",
+      "role": "DeShawn · Modifier moves the start date",
+      "ariaName": "Jordan, Nutritionist",
+      "portrait": "assets/jordan.png",
+      "audio": "assets/audio/jordan_m5.mp3",
+      "lesson": "The start date moves — a multigenerational pattern means DeShawn's HbA1c should have begun at 35, not 45, and genetic counseling joins the pathway.",
+      "intro": {
+        "role": "Nutritionist",
+        "text": "For years we treated DeShawn's risk as behavioral — he smokes, he sits, he eats from a corner store. All true. But nobody ever took his family history. His mother Carmen, his daughter Imani, the same metabolic pattern on both sides — it was invisible because no one wrote it down. Once you see the inherited pattern, the screening calendar we gave him is wrong. It started too late.",
+        "transcript": "For years we treated DeShawn's risk as behavioral — he smokes, he sits, he eats from a corner store. All true. But nobody ever took his family history. His mother Carmen, his daughter Imani, the same metabolic pattern on both sides — it was invisible because no one wrote it down. Once you see the inherited pattern, the screening calendar we gave him is wrong. It started too late."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/deshawn.jpeg",
+          "pos": "62% 20%"
+        },
+        "q2": {
+          "img": "assets/scenes/jordan_q2_m5.jpeg",
+          "pos": "50% 30%"
+        }
+      },
+      "q1": {
+        "bubble": "\"It was invisible because no one wrote the family history down.\"",
+        "family": true,
+        "familyText": "DeShawn Washington, 48 · first-degree relative of Carmen · same cardiovascular + metabolic pattern · never had a formal family history taken.",
+        "ctx": "Genetic profile — Strong multigenerational family history of type 2 diabetes and cardiovascular disease on both sides. Without a structured collection, his risk was logged as behavioral — the genetic layer was never recorded.",
+        "q": "What does a structured family history reveal about DeShawn that behavior and SDOH data alone could not?",
+        "choices": [
+          {
+            "text": "A strong multigenerational pattern of type 2 diabetes and cardiovascular disease on both sides — hereditary risk that was invisible while his profile was treated as purely behavioral. It's an independent, evidence-based risk factor, not a restatement of his lifestyle.",
+            "correct": true,
+            "feedback": "Right. The family history adds a dimension behavior and SDOH can't: inherited risk. Treating his risk as behavior-only both understated it and quietly placed all responsibility on his choices.",
+            "takeaway": "Family history is its own dimension. Logging hereditary risk as \"behavioral\" undercounts the risk and misframes the cause."
+          },
+          {
+            "text": "Nothing new — the family history just confirms the risk his smoking and diet already told us about.",
+            "correct": false,
+            "feedback": "It's not a duplicate. Inherited risk raises his baseline independent of behavior and — as the next question shows — changes the evidence-based start date. That's new, actionable information."
+          },
+          {
+            "text": "Family history can't be used until confirmed genetic testing identifies a specific mutation.",
+            "correct": false,
+            "feedback": "Family history is a clinically validated proxy for genetic risk and is actionable now. Waiting for a confirmed mutation delays prevention with no benefit."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"The Module 4 plan was right for an average adult — not for DeShawn.\"",
+        "family": true,
+        "familyText": "DeShawn's Module 3 profile flagged him high-risk on behavior + SDOH. His Module 4 framework recommended HbA1c and BP screening beginning at 45. The genetic layer is now added.",
+        "ctx": "This is the assignment's core graded move — what the genetic modifier changes about a specific screening decision.",
+        "q": "What is the most significant change the genetic modifier layer makes to DeShawn's existing framework?",
+        "choices": [
+          {
+            "text": "Strong multigenerational family history means HbA1c screening should have begun at 35, not 45 — the ADA screens adults with major risk factors at any age — and genetic counseling belongs in his pathway so he understands the pattern and its implications for his children, including Imani.",
+            "correct": true,
+            "feedback": "Yes. The Module 4 framework was right for an average-risk adult; the Module 5 layer corrects it for DeShawn specifically — the family pattern moves the evidence-based start date earlier and adds a counseling referral.",
+            "takeaway": "The genetic modifier's signature move is changing a specific decision — most often pulling the screening start date earlier than average-risk guidelines."
+          },
+          {
+            "text": "It confirms the Module 4 decisions were correct — annual HbA1c starting at 45, no changes needed.",
+            "correct": false,
+            "consequence": "Left at 45, DeShawn goes another decade unscreened while the inherited pattern progresses silently — the exact missed window the genetic layer exists to close.",
+            "feedback": "If the genetic layer changes nothing, it wasn't applied. Multigenerational diabetes on both sides is clinically significant and moves the start date — confirming the old plan misses the point."
+          },
+          {
+            "text": "It replaces the SDOH and behavioral data from Modules 3 and 4 — genetics is now the primary driver of his risk.",
+            "correct": false,
+            "feedback": "Genetic modifiers add a layer; they don't replace prior ones. His lack of insurance still breaks a standard referral, and his smoking still amplifies risk. The genetic layer sharpens the framework — it doesn't restart it."
+          }
+        ]
+      }
+    },
+    {
+      "key": "nova",
+      "name": "Nova",
+      "initials": "NP",
+      "creds": "RDH",
+      "color": "#CF95C7",
+      "bgDark": "#261a26",
+      "phColor": "#3a1a38",
+      "role": "Imani · 3-gen history + counseling",
+      "ariaName": "Nova, Dental Hygienist",
+      "portrait": "assets/nova.png",
+      "audio": "assets/audio/nova_m5.mp3",
+      "lesson": "The next generation — a structured three-generation history at the prenatal visit flags the pattern and adds a counseling referral with a plan, not just a worry.",
+      "intro": {
+        "role": "Dental Hygienist",
+        "text": "Imani mentioned her dad has 'some heart thing' and her grandmother has diabetes and high blood pressure — but she doesn't know the details. That vague sentence at a prenatal visit is one of the highest-yield moments in medicine. She's carrying the full family pattern into the next generation. If I take a real three-generation history right now, I sharpen her pregnancy and I catch the thread for the whole family.",
+        "transcript": "Imani mentioned her dad has some heart thing and her grandmother has diabetes and high blood pressure — but she doesn't know the details. That vague sentence at a prenatal visit is one of the highest-yield moments in medicine. She's carrying the full family pattern into the next generation. If I take a real three-generation history right now, I sharpen her pregnancy and I catch the thread for the whole family."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/imani.jpeg",
+          "pos": "50% 25%"
+        },
+        "q2": {
+          "img": "assets/scenes/nova_q2_m5.jpeg",
+          "pos": "50% 28%"
+        }
+      },
+      "q1": {
+        "bubble": "\"A vague mention at a prenatal visit is a high-yield moment.\"",
+        "family": true,
+        "familyText": "Imani Washington, 24 · 14 weeks pregnant · elevated BP on chart · mentions father DeShawn's \"heart thing\" and grandmother Carmen's diabetes + hypertension, details unknown.",
+        "ctx": "Genetic profile — Carries the full Rivera-Washington cardiovascular + metabolic risk profile into the next generation. The prenatal window is the single best opportunity to document family history and modify screening before conditions develop.",
+        "q": "Which response best reflects evidence-based family health history practice?",
+        "choices": [
+          {
+            "text": "Ask Imani to describe what she knows about her father's and grandmother's conditions, record it systematically across three generations, and flag the intergenerational pattern for a genetic-counseling referral.",
+            "correct": true,
+            "feedback": "Right. Her vague references are exactly what a structured three-generation history is built to capture and clarify. Documenting the pattern sharpens her prenatal risk profile and begins to reveal the thread running through the whole family.",
+            "takeaway": "The prenatal visit is a top-tier family-history moment. Turn vague mentions into a structured three-generation record — and flag the pattern."
+          },
+          {
+            "text": "Document \"family history of cardiovascular disease\" and proceed with the standard prenatal screening protocol.",
+            "correct": false,
+            "feedback": "A vague notation is clinically insufficient — which relatives, what conditions, what onset age, how many affected? Without detail it changes no decisions. A structured history does."
+          },
+          {
+            "text": "Defer family history collection until after delivery, when Imani is less stressed.",
+            "correct": false,
+            "feedback": "The prenatal window is the moment to collect it, not defer it — it affects two lives at once. Waiting until after delivery misses where intervention matters most."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"A risk disclosed without a plan is a harm, not a service.\"",
+        "family": true,
+        "familyText": "The three-generation pattern is now documented. Imani is anxious about what it means for her and the baby. The assignment asks how the modifier updates the framework and the referral pathway.",
+        "ctx": "Result communication is part of the screen. The genetic layer updates both the pathway and the message.",
+        "q": "How should the genetic modifier change Imani's prenatal framework?",
+        "choices": [
+          {
+            "text": "Add a genetic-counseling referral and modify her blood-pressure monitoring frequency for the documented pattern — and communicate the intergenerational risk in plain language with a concrete plan, so she leaves with a path rather than a fear.",
+            "correct": true,
+            "feedback": "Yes. The genetic layer adds a counseling referral and tighter monitoring; pairing the disclosure with a plan is how a frightening family pattern becomes care instead of anxiety. The prenatal window is where this does the most good.",
+            "takeaway": "The genetic modifier updates the pathway (counseling + monitoring) and the message (intergenerational risk, delivered with a plan)."
+          },
+          {
+            "text": "Withhold the family-history risk so she doesn't worry during the pregnancy.",
+            "correct": false,
+            "consequence": "Kept in the dark, Imani can't act on a risk that affects two lives — and the one window to monitor and refer early closes quietly.",
+            "feedback": "Withholding removes her ability to act and breaches the ethics of screening. The answer is to communicate the risk with support and a plan — not to hide it."
+          },
+          {
+            "text": "She's young and insured, so treat it as a routine pregnancy — the family history is noted but doesn't change prenatal care.",
+            "correct": false,
+            "feedback": "Family history directly affects prenatal decisions — BP monitoring frequency, gestational diabetes thresholds, and counseling referral. \"Noted but unused\" is the error this layer exists to fix."
+          }
+        ]
+      }
+    },
+    {
+      "key": "elena",
+      "name": "Elena",
+      "initials": "EP",
+      "creds": "RRT",
+      "color": "#B3A2C7",
+      "bgDark": "#1e1a26",
+      "phColor": "#2a2038",
+      "role": "Marco · Gene × environment × development",
+      "ariaName": "Elena, Respiratory Therapist",
+      "portrait": "assets/elena.png",
+      "audio": "assets/audio/elena_m5.mp3",
+      "lesson": "Gene × environment × development — inherited risk amplified by vaping in adolescence; screen earlier, add spirometry, offer the family counseling.",
+      "intro": {
+        "role": "Respiratory Therapist",
+        "text": "Marco has mild asthma and early insulin resistance — and the same metabolic and respiratory risk that runs through both sides of his family. Here's what I keep telling the team: this isn't just bad teenage choices. It's an inherited predisposition being switched on, right now, by vaping and inactivity, in the one developmental window where habits set for life. Genes, environment, and timing — all at once.",
+        "transcript": "Marco has mild asthma and early insulin resistance — and the same metabolic and respiratory risk that runs through both sides of his family. Here's what I keep telling the team: this isn't just bad teenage choices. It's an inherited predisposition being switched on, right now, by vaping and inactivity, in the one developmental window where habits set for life. Genes, environment, and timing — all at once."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/marco.jpeg",
+          "pos": "40% 18%"
+        },
+        "q2": {
+          "img": "assets/scenes/elena_q2_m5.jpeg",
+          "pos": "50% 25%"
+        }
+      },
+      "q1": {
+        "bubble": "\"This isn't just bad choices — it's inherited risk being switched on.\"",
+        "family": true,
+        "familyText": "Marco Chen, 16 · mild persistent asthma + early insulin resistance · vapes daily, sedentary · mother Lucia pre-hypertensive, grandmother Carmen uncontrolled T2D · Maple Heights.",
+        "ctx": "Genetic profile — Inherited metabolic and respiratory vulnerability from both sides, surfacing in the adolescent window. Gene-environment-development interaction: the same genetic risk produces different outcomes in different environments and at different life stages.",
+        "q": "Which statement best describes the interaction shaping Marco's health trajectory?",
+        "choices": [
+          {
+            "text": "His genetic predisposition to metabolic disease and respiratory vulnerability, activated during adolescence by vaping and inactivity, is a gene-environment-development interaction — the same genetic risk would look different in another environment or at another life stage.",
+            "correct": true,
+            "feedback": "Right. Inherited risk from both sides, a critical developmental window, and specific exposures (vaping, inactivity) are acting together. That simultaneous interaction — not any single factor — is what shapes his trajectory.",
+            "takeaway": "Genetics, environment, and developmental timing act together. The same inherited risk yields different outcomes by stage and setting."
+          },
+          {
+            "text": "His asthma and metabolic risk are entirely explained by behavior — vaping and inactivity are the primary drivers.",
+            "correct": false,
+            "feedback": "Behavior matters, but it doesn't act in a genetic vacuum. His vaping worsens an inherited respiratory vulnerability; his inactivity accelerates an inherited metabolic one. Dropping the genetic layer puts all blame on choices and misreads the cause."
+          },
+          {
+            "text": "Gene-environment interaction only applies once a confirmed genetic mutation is identified — Marco has no diagnosis, so the framework doesn't apply.",
+            "correct": false,
+            "feedback": "A multigenerational family pattern is sufficient evidence of inherited risk. No confirmed mutation is required to apply gene-environment frameworks."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"An open developmental window is the case to act earlier, not wait.\"",
+        "family": true,
+        "familyText": "The inherited pattern plus the adolescent window is documented. The team updates Marco's framework from Module 4.",
+        "ctx": "Adolescence is the highest-yield window — inherited risk surfacing now justifies concrete framework changes.",
+        "q": "How does the genetic modifier change Marco's screening and prevention framework?",
+        "choices": [
+          {
+            "text": "Screening for insulin resistance begins earlier, spirometry is added for the respiratory risk, behavioral intervention is aimed specifically at the genetic amplification (vaping, inactivity), and genetic counseling is offered to the family.",
+            "correct": true,
+            "feedback": "Yes. The genetic layer pulls metabolic screening earlier, adds the respiratory tool, sharpens why the behavior change matters (it's amplifying inherited risk), and brings the family into counseling — all concrete framework changes.",
+            "takeaway": "Inherited risk in an open developmental window justifies earlier, broader screening — and behavior change framed as defusing genetic amplification."
+          },
+          {
+            "text": "Nothing changes yet — he's 16 and not in crisis, so keep him on routine adolescent screening and revisit later.",
+            "correct": false,
+            "consequence": "Left on routine screening, Marco's inherited insulin resistance progresses through the exact window where it was cheapest to bend — and the chance to intervene early is lost.",
+            "feedback": "Adolescence is the highest-yield window precisely because intervening now bends the curve. \"Not in crisis\" plus inherited risk is the case for acting earlier, not waiting."
+          },
+          {
+            "text": "Address only the vaping and inactivity — the behavior is the driver, so fixing it makes the genetic layer irrelevant.",
+            "correct": false,
+            "feedback": "Behavior change is essential but not the whole plan. The inherited predisposition still warrants earlier metabolic screening, spirometry, and family counseling regardless of how the behavior goes."
+          }
+        ]
+      }
+    },
+    {
+      "key": "alicia",
+      "name": "Alicia",
+      "initials": "AR",
+      "creds": "PTA",
+      "color": "#F79646",
+      "bgDark": "#261808",
+      "phColor": "#2e1800",
+      "role": "Two zip codes · Counseling + the draft",
+      "ariaName": "Alicia, PTA",
+      "portrait": "assets/alicia.png",
+      "audio": "assets/audio/alicia_m5.mp3",
+      "lesson": "The defensible layer — pattern, the decision it changes, gene-environment-and-SDOH, and the counseling referral; never treat family history as background.",
+      "intro": {
+        "role": "Physical Therapist Assistant",
+        "text": "Step back and the whole layer comes into focus. One inherited pattern, five relatives, two zip codes — and the same gene activated harder in the food desert than in the neighborhood with the co-op. So the question I keep returning to: does genetic counseling belong in this family's pathway? And can I state the genetic modifier in one defensible sentence the way the assignment asks?",
+        "transcript": "Step back and the whole layer comes into focus. One inherited pattern, five relatives, two zip codes — and the same gene activated harder in the food desert than in the neighborhood with the co-op. So the question I keep returning to: does genetic counseling belong in this family's pathway? And can I state the genetic modifier in one defensible sentence the way the assignment asks?"
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/family.jpeg",
+          "pos": "50% 30%"
+        },
+        "q2": {
+          "img": "assets/scenes/alicia_q2_m5.jpeg",
+          "pos": "50% 40%"
+        }
+      },
+      "q1": {
+        "bubble": "\"Does genetic counseling belong in this family's pathway?\"",
+        "family": true,
+        "familyText": "Strong multigenerational type 2 diabetes + cardiovascular pattern across five relatives, two zip codes. The Module 4 pathway routed positives through a CHW to an FQHC. The question now: add genetic counseling — or not?",
+        "ctx": "Genetic profile — Referral pathway update: family history is sufficient evidence (no confirmed mutation required). Decide yes/no on genetic counseling, where it fits, and what triggers it.",
+        "q": "Does genetic counseling belong in the Rivera-Washington referral pathway?",
+        "choices": [
+          {
+            "text": "Yes — for a population with a strong multigenerational family-history pattern, the pathway isn't complete without a clear handoff to genetic counseling. The trigger is the documented three-generation pattern, and it sits alongside the existing CHW-to-FQHC referral, not in place of it.",
+            "correct": true,
+            "feedback": "Right. A strong, repeating family pattern is exactly the indication for genetic counseling — to help the family understand the inherited risk and its implications across generations. Family history is sufficient to trigger it; no confirmed test is required.",
+            "takeaway": "A strong multigenerational pattern is itself the trigger for genetic counseling — add it to the pathway, keep the SDOH-aware referral that's already there."
+          },
+          {
+            "text": "No — genetic counseling is only for confirmed mutations or rare single-gene disorders, and this is common chronic disease.",
+            "correct": false,
+            "feedback": "Counseling isn't reserved for rare mutations. A strong multigenerational pattern of common disease is a recognized indication — and family history alone is sufficient to refer."
+          },
+          {
+            "text": "Yes — and it should replace the CHW-to-FQHC pathway, since genetics is now the main issue.",
+            "correct": false,
+            "feedback": "Counseling is an addition, not a replacement. The family's SDOH barriers and screening needs remain; removing the CHW-FQHC handoff would break access for Riverside Flats."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"State the genetic modifier in one defensible sentence.\"",
+        "family": true,
+        "familyText": "This is exactly the construct your assignment is graded on — hereditary pattern + developmental/screening change + gene-environment interaction tied to SDOH + referral pathway update, in one defensible statement.",
+        "ctx": "A defensible statement names the pattern, changes a specific decision, ties the gene-environment interaction to SDOH, and updates the referral. Pick the one that does all four.",
+        "q": "Which is a defensible Genetic Modifier Layer statement?",
+        "choices": [
+          {
+            "text": "\"The Rivera-Washingtons' multigenerational type 2 diabetes pattern moves high-risk adults' HbA1c screening start from 45 to 35; in Riverside Flats' food-desert environment that inherited risk activates earlier and harder, so the pathway adds a genetic-counseling referral routed through the existing CHW-to-FQHC handoff.\"",
+            "correct": true,
+            "feedback": "Yes. It names the hereditary pattern, changes a specific screening decision (start date), ties the gene-environment interaction to the SDOH profile, and updates the referral pathway with genetic counseling — every element of the draft in one sentence.",
+            "takeaway": "A defensible genetic layer is one sentence with four parts: pattern · the decision it changes · gene-environment-and-SDOH · the counseling referral."
+          },
+          {
+            "text": "\"The family has a history of diabetes and heart disease, which we have noted in the chart for context.\"",
+            "correct": false,
+            "consequence": "Filed as context, the history changes no interval, tool, or referral — the exact \"background, not action\" failure the rubric marks down.",
+            "feedback": "Noting history without changing a decision is the exact error the assignment forbids. Family history has to move a screening interval, tool, or referral — not sit as background."
+          },
+          {
+            "text": "\"We will refer the family for genetic testing and wait for confirmed mutation results before changing any screening decisions.\"",
+            "correct": false,
+            "feedback": "Family history is a validated proxy and is actionable now. Waiting for confirmed testing delays prevention unnecessarily and isn't consistent with evidence-based practice."
+          }
+        ]
+      }
+    }
+  ]
+};
+
+/* ============================ ENGINE (do not edit per-table) ================ */
+// Derive the engine's lookup tables from TABLE. Adding/reordering members in
+// TABLE.team automatically updates the hub, progress count, and debrief.
+const TEAM = TABLE.team;
+const TEAM_KEYS = TEAM.map(t=>t.key);
+const byKey = {}; TEAM.forEach(t=>byKey[t.key]=t);
+
+const PORTRAITS = { avery:TABLE.avery.portrait };
+TEAM.forEach(t=>PORTRAITS[t.key]=t.portrait);
+
+const SCENE_IMG = 'assets/conferenceroom.jpg';
+const SCENE_ASSETS = {};
+TEAM.forEach(t=>SCENE_ASSETS[t.key]=t.scenes||{});
+function sceneFor(name,qNum){
+  const e=(SCENE_ASSETS[name]||{})['q'+qNum];
+  if(e&&e.video)return{video:e.video,pos:e.pos};
+  if(typeof e==='string')return{img:e};
+  if(e&&e.img)return{img:e.img,pos:e.pos};
+  return{img:SCENE_IMG};
+}
+const SCENE_BLOB = {};
+
+const AUDIO_URLS = { avery_intro:TABLE.avery.intro.audio, avery_exit:TABLE.avery.debrief.audio };
+TEAM.forEach(t=>AUDIO_URLS[t.key]=t.audio);
+
+const TRANSCRIPTS = { avery_intro:TABLE.avery.intro.transcript, avery_exit:TABLE.avery.debrief.transcript };
+TEAM.forEach(t=>TRANSCRIPTS[t.key]=(t.intro&&t.intro.transcript)||t.intro.text);
+
+const CHARS = {};
+TEAM.forEach(t=>{ CHARS[t.key]={color:t.color,bgDark:t.bgDark,audioKey:t.key,intro:t.intro,q1:t.q1,q2:t.q2}; });
+
+const TOTAL = TEAM_KEYS.length;
+
+const audios={};
+let currentChar=null, completed={}, q1Wrong=0, q2Wrong=0;
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// Compute accent shades from a single hex so the whole UI re-themes per module.
+function applyTheme(hex){
+  function h2(x){return parseInt(x,16);}
+  const c=hex.replace('#','');
+  const r=h2(c.slice(0,2)),g=h2(c.slice(2,4)),b=h2(c.slice(4,6));
+  const mix=(t,a)=>[Math.round(r+(t[0]-r)*a),Math.round(g+(t[1]-g)*a),Math.round(b+(t[2]-b)*a)];
+  const rs=document.documentElement.style;
+  rs.setProperty('--accent',hex);
+  rs.setProperty('--accent-hover','rgb('+mix([0,0,0],.2).join(',')+')');
+  rs.setProperty('--accent-focus','rgb('+mix([255,255,255],.4).join(',')+')');
+  rs.setProperty('--accent-soft','rgba('+r+','+g+','+b+',.07)');
+  rs.setProperty('--accent-soft2','rgba('+r+','+g+','+b+',.13)');
+}
+
+// Populate the static screens (intro / hub cards / debrief) from TABLE.
+function boot(){
+  applyTheme(TABLE.theme.accent);
+  document.title = TABLE.meta.title + ' · ' + TABLE.meta.moduleLabel;
+
+  // intro
+  document.getElementById('intro-avery-photo').src=TABLE.avery.portrait;
+  document.getElementById('intro-avery-label').textContent=TABLE.avery.label;
+  document.getElementById('intro-title').textContent=TABLE.meta.title;
+  document.getElementById('intro-sub').textContent=TABLE.meta.moduleLabel;
+  document.getElementById('tr-intro').textContent=TABLE.avery.intro.transcript;
+  document.getElementById('intro-quote').textContent=TABLE.avery.intro.quote;
+  document.getElementById('intro-body').innerHTML=TABLE.avery.intro.bodyHtml;
+
+  // hub
+  document.getElementById('hub-title').textContent=TABLE.meta.hubTitle;
+  document.getElementById('hub-sub').textContent=TABLE.meta.hubSub;
+  document.getElementById('char-grid').innerHTML=TEAM.map(t=>(
+    '<div class="char-card" id="card-'+t.key+'" style="background:'+t.bgDark+';border-color:'+t.color+'" '+
+    'onclick="startChar(\''+t.key+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \')startChar(\''+t.key+'\')" '+
+    'tabindex="0" role="listitem button" aria-label="'+esc(t.ariaName||t.name)+'">'+
+    '<img class="char-avatar" src="'+t.portrait+'" alt="'+esc(t.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+
+    '<div class="char-avatar-ph" style="background:'+t.color+';color:'+(t.phColor||'#fff')+';display:none">'+esc(t.initials||'')+'</div>'+
+    '<div class="char-name">'+esc(t.name)+'</div><div class="char-role">'+esc(t.role)+'</div>'+
+    '</div>'
+  )).join('');
+
+  // family / consequence flag labels (canon, constant)
+  document.querySelectorAll('.family-tag').forEach(e=>e.textContent=TABLE.meta.familyTag);
+  document.querySelectorAll('.consequence-tag').forEach(e=>e.textContent='CONSEQUENCE · '+TABLE.meta.familyTag);
+
+  // debrief
+  document.getElementById('exit-title').textContent=TABLE.avery.debrief.title;
+  document.getElementById('exit-sub').textContent=TABLE.avery.debrief.sub;
+  document.getElementById('tr-exit').textContent=TABLE.avery.debrief.transcript;
+  document.getElementById('exit-lessons-intro').textContent=TABLE.avery.debrief.lessonsIntro;
+  document.getElementById('exit-lessons').innerHTML=TEAM.map(t=>(
+    '<div style="display:flex;gap:.65rem;align-items:flex-start">'+
+    '<span style="width:9px;height:9px;border-radius:50%;background:'+t.color+';margin-top:.4rem;flex-shrink:0"></span>'+
+    '<div style="color:#cdd8e6;font-size:.8rem;line-height:1.55"><strong style="color:#fff">'+esc(t.name)+' ('+esc(t.creds)+'):</strong> '+esc(t.lesson)+'</div></div>'
+  )).join('');
+  document.getElementById('exit-body').innerHTML=TABLE.avery.debrief.bodyHtml;
+  document.getElementById('exit-completion').textContent=TABLE.meta.completion;
+  document.getElementById('prog-label').textContent='0 of '+TOTAL+' perspectives completed';
+}
+
+function getAudio(key){
+  if(!audios[key]){
+    const url=key==='char_intro'?AUDIO_URLS[currentChar]:AUDIO_URLS[key];
+    if(!url)return null;
+    const a=new Audio();
+    audios[key]=a;
+    a.addEventListener('timeupdate',()=>updateAudioProgress(key,a));
+    a.addEventListener('ended',()=>{
+      const btn=key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+      if(btn)btn.textContent='▶';
+    });
+    a.addEventListener('error',()=>showAudioError(key));
+    a.src=url;
+  }
+  return audios[key];
+}
+
+function showAudioError(key){
+  const errId=key==='char_intro'?'err-char_intro':`err-${key}`;
+  const errEl=document.getElementById(errId);
+  if(errEl)errEl.style.display='block';
+  const btn=key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+  if(btn){btn.textContent='✕';btn.disabled=true;}
+}
+
+function resetPlayButton(key){
+  const btn=key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+  if(btn)btn.textContent='▶';
+}
+
+let activeKey=null;
+
+function btnFor(key){
+  return key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+}
+
+function playKey(key){
+  stopAllAudio('');
+  const a=getAudio(key);if(!a)return;
+  activeKey=key;
+  a.play().then(()=>{
+    if(activeKey!==key){a.pause();return;}
+    const b=btnFor(key);if(b)b.textContent='⏸';
+  }).catch(()=>{
+    if(activeKey===key)resetPlayButton(key);
+  });
+}
+
+function toggleAudio(key){
+  const a=getAudio(key);if(!a)return;
+  if(a.paused){
+    playKey(key);
+  } else {
+    a.pause();activeKey=null;
+    const b=btnFor(key);if(b)b.textContent='▶';
+  }
+}
+
+function stopAllAudio(except){
+  if(activeKey&&activeKey!==except)activeKey=null;
+  Object.keys(audios).forEach(k=>{
+    if(k!==except&&audios[k]&&!audios[k].paused){
+      audios[k].pause();
+      const btn=btnFor(k);
+      if(btn)btn.textContent='▶';
+    }
+  });
+}
+
+function updateAudioProgress(key,a){
+  if(!a.duration)return;
+  const pct=a.currentTime/a.duration*100;
+  const fillId=key==='char_intro'?'fill-char_intro':'fill-'+key;
+  const timeId=key==='char_intro'?'time-char_intro':'time-'+key;
+  const fill=document.getElementById(fillId);
+  const time=document.getElementById(timeId);
+  if(fill)fill.style.width=pct+'%';
+  if(time){const m=Math.floor(a.currentTime/60),s=Math.floor(a.currentTime%60).toString().padStart(2,'0');time.textContent=m+':'+s;}
+}
+
+function seekAudio(e,key){
+  const a=getAudio(key);if(!a||!a.duration)return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  const pct=(e.clientX-rect.left)/rect.width;
+  a.currentTime=Math.max(0,Math.min(1,pct))*a.duration;
+}
+
+function toggleTranscript(id){
+  const el=document.getElementById(id);
+  const btn=document.querySelector(`[aria-controls="${id}"]`);
+  if(!el)return;
+  const open=el.style.display==='block';
+  el.style.display=open?'none':'block';
+  if(btn){btn.textContent=open?'Show transcript':'Hide transcript';btn.setAttribute('aria-expanded',!open);}
+}
+
+function announce(msg){
+  const r=document.getElementById('live-region');
+  if(r){r.textContent='';setTimeout(()=>r.textContent=msg,50);}
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el){el.classList.add('active');const first=el.querySelector('button,[tabindex="0"]');if(first)setTimeout(()=>first.focus(),100);}
+}
+
+function showHub(){
+  stopAllAudio('');
+  updateHub();
+  show('screen-hub');
+  if(TEAM_KEYS.every(c=>completed[c])){setTimeout(()=>{show('screen-exit');announce('Simulation complete. All perspectives reviewed.');},400);}
+}
+
+function updateHub(){
+  const done=Object.keys(completed).length;
+  document.getElementById('prog').style.width=(done/TOTAL*100)+'%';
+  document.getElementById('prog-label').textContent=done+' of '+TOTAL+' perspectives completed';
+  TEAM_KEYS.forEach(c=>{
+    const card=document.getElementById('card-'+c);
+    if(!card)return;
+    if(completed[c]){
+      card.classList.add('done');
+      card.setAttribute('tabindex','-1');
+      card.setAttribute('aria-disabled','true');
+      if(!card.querySelector('.done-badge')){const b=document.createElement('div');b.className='done-badge';b.textContent='✓';b.setAttribute('aria-hidden','true');card.appendChild(b);}
+    }
+  });
+}
+
+function confirmReset(){ resetSim(); }
+
+function resetSim(){
+  completed={};q1Wrong=0;q2Wrong=0;activeKey=null;
+  Object.keys(audios).forEach(k=>{audios[k].pause();audios[k].currentTime=0;const b=btnFor(k);if(b)b.textContent='▶';});
+  TEAM_KEYS.forEach(c=>{
+    const card=document.getElementById('card-'+c);
+    if(card){card.classList.remove('done');card.setAttribute('tabindex','0');card.removeAttribute('aria-disabled');const b=card.querySelector('.done-badge');if(b)b.remove();}
+  });
+  document.getElementById('prog').style.width='0%';
+  document.getElementById('prog-label').textContent='0 of '+TOTAL+' perspectives completed';
+  show('screen-intro');
+  announce('Simulation reset. Starting over.');
+}
+
+function startChar(name){
+  if(completed[name])return;
+  currentChar=name;q1Wrong=0;q2Wrong=0;
+  if(audios['char_intro']){audios['char_intro'].pause();audios['char_intro'].currentTime=0;delete audios['char_intro'];}
+  const d=CHARS[name];
+  const panel=document.getElementById('ci-color-panel');
+  panel.style.background=d.bgDark;
+  const portrait=document.getElementById('ci-portrait');
+  portrait.src=PORTRAITS[name];portrait.alt=name.charAt(0).toUpperCase()+name.slice(1);
+  portrait.style.display='block';
+  document.getElementById('ci-portrait-ph').style.display='none';
+  document.getElementById('ci-portrait-ph').textContent=(byKey[name].initials||name.slice(0,2).toUpperCase());
+  document.getElementById('ci-name-large').textContent=byKey[name].name;
+  document.getElementById('ci-role-large').textContent=d.intro.role;
+  document.getElementById('ci-bar').style.borderColor=d.color;
+  document.getElementById('ci-play-btn').style.background=d.color;
+  document.getElementById('fill-char_intro').style.background=d.color;
+  document.getElementById('ci-play-btn').textContent='▶';
+  document.getElementById('ci-play-btn').disabled=false;
+  document.getElementById('fill-char_intro').style.width='0%';
+  document.getElementById('time-char_intro').textContent='0:00';
+  document.getElementById('err-char_intro').style.display='none';
+  document.getElementById('ci-role-label').textContent=d.intro.role;
+  document.getElementById('ci-intro-text').textContent=d.intro.text;
+  document.getElementById('tr-char').textContent=TRANSCRIPTS[name]||'';
+  document.getElementById('tr-char').style.display='none';
+  const tcBtn=document.getElementById('ci-transcript-btn');
+  if(tcBtn){tcBtn.textContent='Show transcript';tcBtn.setAttribute('aria-expanded','false');}
+  show('screen-char-intro');
+  announce(byKey[name].name+' — '+d.intro.role);
+}
+
+function goToQ1(){stopAllAudio('');renderQ1();show('screen-q1');announce('Question 1 of 2');}
+
+function playSceneVideo(vidEl,imgEl,src){
+  if(!vidEl)return;
+  vidEl.muted=true;vidEl.loop=true;vidEl.playsInline=true;
+  const fail=()=>{vidEl.style.display='none';if(imgEl){imgEl.src=SCENE_IMG;imgEl.style.display='block';}};
+  vidEl.onerror=fail;
+  vidEl.style.display='block';
+  const go=()=>vidEl.play().catch(()=>{});
+  if(SCENE_BLOB[src]){vidEl.src=SCENE_BLOB[src];vidEl.dataset.loadedSrc=src;go();return;}
+  fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{
+    if(!SCENE_BLOB[src])SCENE_BLOB[src]=URL.createObjectURL(b);
+    vidEl.src=SCENE_BLOB[src];vidEl.dataset.loadedSrc=src;go();
+  }).catch(fail);
+}
+
+function setSceneImg(qNum,name,isColor){
+  const sceneEl=document.getElementById(`q${qNum}-scene-img`);
+  const vidEl=document.getElementById(`q${qNum}-scene-vid`);
+  const colorEl=document.getElementById(`q${qNum}-color-panel`);
+  const portEl=document.getElementById(`q${qNum}-portrait`);
+  const nameEl=document.getElementById(`q${qNum}-char-name`);
+  const d=CHARS[name];
+  const sc=isColor?{}:sceneFor(name,qNum);
+  const hasVid=!!sc.video;
+  const hasImg=!!sc.img;
+  if(hasVid){
+    playSceneVideo(vidEl,sceneEl,sc.video);
+    sceneEl.style.display='none';
+    if(colorEl)colorEl.style.display='none';
+  } else if(hasImg){
+    sceneEl.src=sc.img;sceneEl.style.display='block';sceneEl.style.objectPosition=sc.pos||'center';
+    if(vidEl){vidEl.pause();vidEl.style.display='none';}
+    if(colorEl)colorEl.style.display='none';
+  } else {
+    sceneEl.style.display='none';
+    if(vidEl){vidEl.pause();vidEl.style.display='none';}
+    if(colorEl){colorEl.style.display='flex';colorEl.style.background=d.bgDark;}
+    if(portEl){portEl.src=PORTRAITS[name];portEl.alt=name;}
+    if(nameEl)nameEl.textContent=byKey[name].name;
+  }
+  const fbSceneEl=document.getElementById(`fb${qNum}-scene-img`);
+  const fbVidEl=document.getElementById(`fb${qNum}-scene-vid`);
+  const fbColorEl=document.getElementById(`fb${qNum}-color`);
+  const fbPortEl=document.getElementById(`fb${qNum}-portrait`);
+  if(hasVid){
+    playSceneVideo(fbVidEl,fbSceneEl,sc.video);
+    if(fbSceneEl)fbSceneEl.style.display='none';
+    if(fbColorEl)fbColorEl.style.display='none';
+  } else if(hasImg){
+    if(fbSceneEl){fbSceneEl.src=sc.img;fbSceneEl.style.display='block';fbSceneEl.style.objectPosition=sc.pos||'center';}
+    if(fbVidEl){fbVidEl.pause();fbVidEl.style.display='none';}
+    if(fbColorEl)fbColorEl.style.display='none';
+  } else {
+    if(fbSceneEl)fbSceneEl.style.display='none';
+    if(fbVidEl){fbVidEl.pause();fbVidEl.style.display='none';}
+    if(fbColorEl){fbColorEl.style.display='flex';fbColorEl.style.background=d.bgDark;}
+    if(fbPortEl){fbPortEl.src=PORTRAITS[name];fbPortEl.alt=name;}
+  }
+}
+
+function renderQ1(){
+  const d=CHARS[currentChar].q1;
+  setSceneImg(1,currentChar,false);
+  document.getElementById('q1-bubble').textContent=d.bubble;
+  document.getElementById('q1-ctx').textContent=d.ctx;
+  document.getElementById('q1-text').textContent=d.q;
+  const fam=document.getElementById('q1-family');
+  if(d.family){fam.style.display='block';document.getElementById('q1-family-text').textContent=d.familyText;}
+  else fam.style.display='none';
+  renderChoices('q1-choices',d.choices,handleQ1);
+}
+
+function renderQ2(){
+  const d=CHARS[currentChar].q2;
+  setSceneImg(2,currentChar,false);
+  document.getElementById('q2-bubble').textContent=d.bubble;
+  document.getElementById('q2-ctx').textContent=d.ctx;
+  document.getElementById('q2-text').textContent=d.q;
+  const fam=document.getElementById('q2-family');
+  if(d.family){fam.style.display='block';document.getElementById('q2-family-text').textContent=d.familyText;}
+  else fam.style.display='none';
+  renderChoices('q2-choices',d.choices,handleQ2);
+}
+
+function renderChoices(id,choices,handler){
+  const el=document.getElementById(id);el.innerHTML='';
+  const shuffled=choices.slice();
+  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+  shuffled.forEach((ch,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.setAttribute('aria-label','Option '+(i+1)+': '+ch.text);
+    btn.innerHTML='<div class="cbullet" aria-hidden="true"></div><span class="ctext">'+esc(ch.text)+'</span>';
+    btn.onclick=()=>{
+      [...el.querySelectorAll('.choice-btn')].forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      setTimeout(()=>handler(ch),220);
+    };
+    el.appendChild(btn);
+  });
+}
+
+function handleQ1(ch){
+  const chosen=document.getElementById('fb1-chosen');
+  chosen.textContent=ch.text;
+  chosen.classList.toggle('correct',!!ch.correct);
+  chosen.classList.toggle('wrong',!ch.correct);
+  document.getElementById('fb1-text').textContent=ch.feedback;
+  const conseq=document.getElementById('fb1-consequence');
+  const averyEl=document.getElementById('fb1-avery');
+  const takeEl=document.getElementById('fb1-takeaway');
+  const actions=document.getElementById('fb1-actions');
+  conseq.style.display='none';averyEl.style.display='none';takeEl.style.display='none';actions.innerHTML='';
+  if(ch.correct){
+    takeEl.textContent=ch.takeaway||'';takeEl.style.display='block';
+    addBtn(actions,'Continue to Question 2 →',()=>{renderQ2();show('screen-q2');announce('Question 2 of 2');});
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Correct. '+ch.feedback);
+  } else {
+    q1Wrong++;
+    if(ch.consequence){conseq.style.display='block';document.getElementById('fb1-consequence-text').textContent=ch.consequence;}
+    if(q1Wrong>=2&&ch.avery){averyEl.style.display='block';document.getElementById('fb1-avery-text').textContent=ch.avery;}
+    addBtn(actions,'Try again',()=>{renderQ1();show('screen-q1');});
+    addBtn(actions,'Skip to Question 2',()=>{renderQ2();show('screen-q2');announce('Question 2 of 2');});
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Not quite. '+ch.feedback);
+  }
+  show('screen-fb1');
+}
+
+function handleQ2(ch){
+  const chosen=document.getElementById('fb2-chosen');
+  chosen.textContent=ch.text;
+  chosen.classList.toggle('correct',!!ch.correct);
+  chosen.classList.toggle('wrong',!ch.correct);
+  document.getElementById('fb2-text').textContent=ch.feedback;
+  const conseq=document.getElementById('fb2-consequence');
+  const averyEl=document.getElementById('fb2-avery');
+  const takeEl=document.getElementById('fb2-takeaway');
+  const actions=document.getElementById('fb2-actions');
+  conseq.style.display='none';averyEl.style.display='none';takeEl.style.display='none';actions.innerHTML='';
+  if(ch.correct){
+    takeEl.textContent=ch.takeaway||'';takeEl.style.display='block';
+    completed[currentChar]=true;updateHub();
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Correct. '+ch.feedback+' Perspective complete.');
+  } else {
+    q2Wrong++;
+    if(ch.consequence){conseq.style.display='block';document.getElementById('fb2-consequence-text').textContent=ch.consequence;}
+    if(q2Wrong>=2&&ch.avery){averyEl.style.display='block';document.getElementById('fb2-avery-text').textContent=ch.avery;}
+    addBtn(actions,'Try again',()=>{renderQ2();show('screen-q2');});
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Not quite. '+ch.feedback);
+  }
+  show('screen-fb2');
+}
+
+function addBtn(container,label,fn){
+  const btn=document.createElement('button');
+  btn.className='fb-btn';
+  btn.innerHTML='<div class="fbullet" aria-hidden="true"></div><span class="fb-btn-text">'+esc(label)+'</span>';
+  btn.onclick=fn;container.appendChild(btn);
+}
+
+boot();   // populate screens from TABLE
+// No autoplay on load: narration starts only when the learner presses play.
+</script>
+</body>
+</html>
